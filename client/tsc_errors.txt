@@ -1,0 +1,19 @@
+src/services/realtime.ts(1,1): error TS6192: All imports in import declaration are unused.
+src/services/realtime.ts(25,11): error TS6133: 'roomCode' is declared but its value is never read.
+src/stores/game.ts(293,11): error TS6133: 'authStore' is declared but its value is never read.
+src/stores/game.ts(300,25): error TS2774: This condition will always return true since this function is always defined. Did you mean to call it instead?
+src/stores/game.ts(445,13): error TS6133: 'presencePlayers' is declared but its value is never read.
+src/stores/game.ts(504,39): error TS6133: 'payload' is declared but its value is never read.
+src/stores/game.ts(536,41): error TS6133: 'payload' is declared but its value is never read.
+src/views/GameView.vue(2,43): error TS6133: 'onUnmounted' is declared but its value is never read.
+src/views/HostSetupView.vue(2,26): error TS6133: 'computed' is declared but its value is never read.
+src/views/JoinView.vue(86,7): error TS6133: 'fullCode' is declared but its value is never read.
+src/views/LobbyView.vue(2,36): error TS6133: 'onUnmounted' is declared but its value is never read.
+src/views/LobbyView.vue(3,21): error TS6133: 'useRoute' is declared but its value is never read.
+src/views/LobbyView.vue(13,7): error TS6133: 'authStore' is declared but its value is never read.
+src/views/LobbyView.vue(35,35): error TS6133: 'key' is declared but its value is never read.
+src/views/LobbyView.vue(35,40): error TS6133: 'presences' is declared but its value is never read.
+src/views/ProfileView.vue(7,7): error TS6133: 'router' is declared but its value is never read.
+src/views/ResultsView.vue(14,7): error TS6133: 'showConfetti' is declared but its value is never read.
+src/views/ResultsView.vue(77,7): error TS6133: 'podiumHeights' is declared but its value is never read.
+src/views/ResultsView.vue(84,7): error TS6133: 'medalEmojis' is declared but its value is never read.
