@@ -36,7 +36,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,mp3,wav}'],
       },
       devOptions: {
-        enabled: true
+        enabled: true,
+        suppressWarnings: true
       }
     }),
   ],

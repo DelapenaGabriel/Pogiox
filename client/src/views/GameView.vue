@@ -7,6 +7,8 @@ import confetti from "canvas-confetti";
 import RankingGame from '../components/RankingGame.vue';
 import WCSDisplay from '../components/WCSDisplay.vue';
 import RoundLeaderboard from '../components/RoundLeaderboard.vue';
+import UnoGame from '../components/UnoGame.vue';
+import UnoHostDisplay from '../components/UnoHostDisplay.vue';
 
 const props = defineProps<{ code: string }>();
 const router = useRouter();
@@ -317,11 +319,20 @@ onUnmounted(() => {
 
     <!-- Round Leaderboard -->
     <Transition name="page">
-      <RoundLeaderboard v-if="gameStore.phase === 'between_rounds'" />
+      <RoundLeaderboard v-if="gameStore.phase === 'between_rounds' && gameStore.gameMode !== 'uno'" />
     </Transition>
 
+    <!-- ====== UNO GAME MODE ====== -->
+    <template v-if="gameStore.gameMode === 'uno'">
+      <!-- Local host → TV display -->
+      <UnoHostDisplay v-if="isLocalHost" />
+      <!-- Online / Player → Individual view -->
+      <UnoGame v-else />
+    </template>
+
+    <!-- ====== TRIVIA / WCS GAME MODES ====== -->
     <!-- ====== LOCAL HOST DISPLAY MODE ====== -->
-    <template v-if="isLocalHost">
+    <template v-if="isLocalHost && gameStore.gameMode !== 'uno'">
       <!-- Chaos Effect Banner -->
       <Transition name="page">
         <div
@@ -542,7 +553,7 @@ onUnmounted(() => {
     </template>
 
     <!-- ====== PLAYER / ONLINE HOST VIEW ====== -->
-    <template v-else>
+    <template v-else-if="gameStore.gameMode !== 'uno'">
       <!-- Correct Feedback Overlay -->
       <Transition name="page">
         <div

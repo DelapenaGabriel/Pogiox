@@ -71,6 +71,7 @@ export type GamePhase =
   | 'idle'
   | 'lobby'
   | 'countdown'
+  | 'playing'
   | 'question_active'
   | 'question_results'
   | 'between_rounds'
@@ -96,7 +97,7 @@ export interface GameSettings {
   questionCount: number | 'all'
   timerOverride: number | 'default'
   hostMode: HostMode
-  gameMode: 'trivia_blitz' | 'worst_case_scenario'
+  gameMode: 'trivia_blitz' | 'worst_case_scenario' | 'uno'
 }
 
 export const useGameStore = defineStore('game', () => {
@@ -110,7 +111,7 @@ export const useGameStore = defineStore('game', () => {
   const phase = ref<GamePhase>('idle')
   const isHost = ref(false)
   const hostMode = ref<HostMode>('online')
-  const gameMode = ref<'trivia_blitz' | 'worst_case_scenario' | null>(null)
+  const gameMode = ref<'trivia_blitz' | 'worst_case_scenario' | 'uno' | null>(null)
   const lastSettings = ref<GameSettings | null>(null)
 
   // Timer
@@ -216,7 +217,10 @@ export const useGameStore = defineStore('game', () => {
     phase.value = 'lobby'
 
     // Load data based on game mode
-    if (settings.gameMode === 'worst_case_scenario') {
+    if (settings.gameMode === 'uno') {
+      // UNO manages its own game state inside UnoGame/UnoHostDisplay components
+      // No quiz or scenario data to load
+    } else if (settings.gameMode === 'worst_case_scenario') {
       await loadScenarios(quizPackId || '', questionCount)
     } else {
       await loadQuestions(quizPackId || '', questionCount, timerOverride)
@@ -281,12 +285,14 @@ export const useGameStore = defineStore('game', () => {
 
     // Wait for countdown then start
     setTimeout(() => {
-      if (gameMode.value === 'worst_case_scenario') {
-        roundIndex.value = 0
-        startWCSRound(0)
-      } else {
-        sendQuestion(0)
-      }
+        if (gameMode.value === 'uno') {
+          phase.value = 'playing'
+        } else if (gameMode.value === 'worst_case_scenario') {
+          roundIndex.value = 0
+          startWCSRound(0)
+        } else {
+          sendQuestion(0)
+        }
     }, 4000)
   }
 
@@ -326,7 +332,9 @@ export const useGameStore = defineStore('game', () => {
     // Load fresh data
     const qCount = lastSettings.value ? lastSettings.value.questionCount : (totalQuestions.value === questions.value.length ? 'all' : questions.value.length)
     const tOverride = lastSettings.value ? lastSettings.value.timerOverride : 'default'
-    if (gameMode.value === 'worst_case_scenario') {
+    if (gameMode.value === 'uno') {
+      // Uno has no questions or scenarios to load
+    } else if (gameMode.value === 'worst_case_scenario') {
       await loadScenarios(session.value.quiz_pack_id, qCount)
     } else {
       await loadQuestions(session.value.quiz_pack_id, qCount, tOverride)
@@ -532,25 +540,33 @@ export const useGameStore = defineStore('game', () => {
 
     phase.value = 'game_over'
 
-    // Update session
-    await supabase
-      .from('game_sessions')
-      .update({ status: 'finished', ended_at: new Date().toISOString() })
-      .eq('id', session.value.id)
+    try {
+      // Update session
+      await supabase
+        .from('game_sessions')
+        .update({ status: 'finished', ended_at: new Date().toISOString() })
+        .eq('id', session.value.id)
+    } catch (err) {
+      console.error('Failed to update session:', err)
+    }
 
     const winner = sortedPlayers.value[0]
 
-    await realtimeService.broadcast('game_over', {
-      finalLeaderboard: sortedPlayers.value.map(p => ({
-        id: p.id,
-        nickname: p.nickname,
-        avatar_url: p.avatar_url,
-        score: p.score,
-        streak: p.streak,
-        user_id: p.user_id,
-      })),
-      winnerId: winner?.id,
-    })
+    try {
+      await realtimeService.broadcast('game_over', {
+        finalLeaderboard: sortedPlayers.value.map(p => ({
+          id: p.id,
+          nickname: p.nickname,
+          avatar_url: p.avatar_url,
+          score: p.score,
+          streak: p.streak,
+          user_id: p.user_id,
+        })),
+        winnerId: winner?.id,
+      })
+    } catch (err) {
+      console.error('Failed to broadcast game_over:', err)
+    }
 
     soundService.play('victory')
     phase.value = 'results'

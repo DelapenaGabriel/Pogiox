@@ -25,6 +25,15 @@ export type GameEvent =
   | 'player_answered'
   | 'chat_message'
   | 'chat_history'
+  // UNO events
+  | 'uno_game_state'
+  | 'uno_play_card'
+  | 'uno_draw_card'
+  | 'uno_call_uno'
+  | 'uno_catch_uno'
+  | 'uno_choose_color'
+  | 'uno_turn_timeout'
+  | 'uno_request_state'
 
 export interface BroadcastPayload {
   event: GameEvent

@@ -97,7 +97,7 @@ const podiumColors = [
     <!-- Header -->
     <div class="text-center mb-16 animate-slide-up relative z-20">
       <h1 class="text-5xl sm:text-6xl font-black text-white mb-6 uppercase tracking-tighter" style="-webkit-text-stroke: 3px #111827; text-shadow: 6px 6px 0 #111827, 0 10px 20px rgba(0,0,0,0.2);">Game Over!</h1>
-      <div class="bg-white border-[3px] border-black rounded-full px-5 py-2 shadow-[4px_4px_0_#111827] inline-block transform -rotate-2 hover:rotate-1 transition-transform">
+      <div v-if="!(gameStore.gameMode === 'uno' && myRank && myRank > 1)" class="bg-white border-[3px] border-black rounded-full px-5 py-2 shadow-[4px_4px_0_#111827] inline-block transform -rotate-2 hover:rotate-1 transition-transform">
         <p class="text-sm font-black text-gray-900 tracking-widest uppercase">
           <template v-if="myRank === 1">🏆 You won! Amazing!</template>
           <template v-else-if="myRank">You placed #{{ myRank }}!</template>
@@ -112,7 +112,7 @@ const podiumColors = [
       v-if="podium.length >= 1"
     >
       <!-- 2nd Place -->
-      <div class="flex flex-col items-center w-1/3 z-20" v-if="podium[1]">
+      <div class="flex flex-col items-center w-1/3 z-20" v-if="podium[1] && gameStore.gameMode !== 'uno'">
         <img
           :src="podium[1].avatar_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${podium[1].nickname}`"
           class="w-16 h-16 rounded-full mb-2 border-[3px] border-black shadow-[4px_4px_0_#111827] bg-white object-cover"
@@ -133,16 +133,16 @@ const podiumColors = [
       </div>
 
       <!-- 1st Place -->
-      <div class="flex flex-col items-center w-[40%] z-30" v-if="podium[0]">
+      <div class="flex flex-col items-center z-30" :class="gameStore.gameMode === 'uno' ? 'w-2/3 max-w-[240px]' : 'w-[40%]'" v-if="podium[0]">
         <div class="text-6xl mb-2 animate-bounce-in drop-shadow-xl z-20 relative top-1" style="filter: drop-shadow(0px 4px 0px black);">👑</div>
         <img
           :src="podium[0].avatar_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${podium[0].nickname}`"
           class="w-20 h-20 rounded-full mb-2 border-[4px] border-black shadow-[6px_6px_0_#111827] bg-white object-cover relative z-10"
         />
-        <p class="font-black text-gray-900 truncate w-full text-center tracking-tighter uppercase px-1 text-xl" style="text-shadow: 1px 1px 0px rgba(255,255,255,0.8);">
+        <p class="font-black text-gray-900 truncate w-full text-center tracking-tighter uppercase px-1 text-xl" :class="gameStore.gameMode === 'uno' ? 'mb-3' : ''" style="text-shadow: 1px 1px 0px rgba(255,255,255,0.8);">
           {{ podium[0].nickname }}
         </p>
-        <p class="text-xs bg-white border-2 border-black text-gray-900 font-black px-3 py-1 rounded-full shadow-[3px_3px_0_#111827] mb-3">
+        <p v-if="gameStore.gameMode !== 'uno'" class="text-xs bg-white border-2 border-black text-gray-900 font-black px-3 py-1 rounded-full shadow-[3px_3px_0_#111827] mb-3">
           {{ podium[0].score?.toLocaleString() }} pts
         </p>
         <div
@@ -155,7 +155,7 @@ const podiumColors = [
       </div>
 
       <!-- 3rd Place -->
-      <div class="flex flex-col items-center w-1/3 z-10" v-if="podium[2]">
+      <div class="flex flex-col items-center w-1/3 z-10" v-if="podium[2] && gameStore.gameMode !== 'uno'">
         <img
           :src="podium[2].avatar_url || `https://api.dicebear.com/7.x/fun-emoji/svg?seed=${podium[2].nickname}`"
           class="w-14 h-14 rounded-full mb-2 border-[3px] border-black shadow-[3px_3px_0_#111827] bg-white object-cover"
@@ -179,7 +179,7 @@ const podiumColors = [
     <!-- Rest of Players -->
     <div
       class="w-full max-w-md space-y-3 mb-12 relative z-10"
-      v-if="restOfPlayers.length > 0"
+      v-if="restOfPlayers.length > 0 && gameStore.gameMode !== 'uno'"
     >
       <div
         v-for="(player, index) in restOfPlayers"

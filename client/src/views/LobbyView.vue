@@ -316,6 +316,19 @@ async function confirmLeave() {
             <span class="font-black text-lg bg-[#f0f0f0] border-2 border-black px-3 rounded-lg shadow-[2px_2px_0_rgba(0,0,0,1)]">{{ gameStore.scenarios?.length || 0 }}</span>
           </div>
         </template>
+        <template v-else-if="gameStore.gameMode === 'uno'">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 bg-[#ff9ff3] border-2 border-black rounded-lg flex items-center justify-center">
+                <span class="material-symbols-outlined font-black text-black text-sm">timer</span>
+              </div>
+              <span class="font-black text-black uppercase tracking-wide">Turn Limit</span>
+            </div>
+            <span class="font-black text-lg bg-[#f0f0f0] border-2 border-black px-3 rounded-lg shadow-[2px_2px_0_rgba(0,0,0,1)]">
+              {{ gameStore.lastSettings?.timerOverride === 'default' || !gameStore.lastSettings?.timerOverride ? '∞' : (gameStore.lastSettings?.timerOverride + 's') }}
+            </span>
+          </div>
+        </template>
         <template v-else>
           <div class="flex items-center justify-between border-b-[3px] border-black pb-3">
             <div class="flex items-center gap-3">
